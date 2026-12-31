@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 新年快乐 · 致最爱的妃妃</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入优雅的中文字体（思源宋体与手写体风格备选） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* =====================================================================
+       基础视觉与星空背景
+       ===================================================================== */
+    :root {
+      --bg-top: #070b19;
+      --bg-bottom: #131c3d;
+      --gold: #f7d996;
+      --rose: #f6b2c2;
+      --champagne: #fff1d6;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Noto Serif SC', serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, #0b1128 45%, var(--bg-bottom) 100%);
+      color: #f8f5f0;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .font-handwriting {
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', cursive, serif;
+    }
+
+    /* =====================================================================
+       开场 Days Matter 互动弹窗特效
+       ===================================================================== */
+    #intro-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background: rgba(7, 11, 25, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+
+    #intro-modal.hidden-intro {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      padding: 2.5rem 1.8rem;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(28, 39, 82, 0.85), rgba(15, 22, 48, 0.92));
+      border: 1px solid rgba(247, 217, 150, 0.35);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.6),
+        0 0 40px rgba(246, 178, 194, 0.15);
+      animation: introPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes introPop {
+      0% { opacity: 0; transform: scale(0.88) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .intro-progress-track {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 1.5rem auto 0.75rem;
+    }
+
+    .intro-progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f7d996, #f6b2c2);
+      animation: fillProgress 2s ease-out forwards;
+    }
+
+    @keyframes fillProgress {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+
+    .days-number {
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 25px rgba(247, 217, 150, 0.55);
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.65s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 闪烁星空层 */
+    #stars-container {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .star {
+      position: absolute;
+      background-color: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--duration, 3s) ease-in-out infinite;
+      opacity: var(--min-opacity, 0.3);
+    }
+
+    @keyframes twinkle {
+      0%, 100% {
+        opacity: var(--min-opacity, 0.25);
+        transform: scale(0.8);
+      }
+      50% {
+        opacity: 1;
+        transform: scale(1.25);
+        box-shadow: 0 0 8px rgba(255, 241, 214, 0.8);
+      }
+    }
+
+    /* 全屏互动烟花画布 */
+    #fireworks-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* 页面内容层（允许点击穿透空白处到烟花画布，按钮和卡片正常响应点击） */
+    .content-layer {
+      position: relative;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .interactive-el {
+      pointer-events: auto;
+    }
+
+    /* 玻璃拟态质感 */
+    .glass-card {
+      background: rgba(19, 28, 61, 0.45);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 241, 214, 0.16);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    /* 标题微光呼吸效果 */
+    .title-glow {
+      text-shadow:
+        0 0 20px rgba(247, 217, 150, 0.45),
+        0 0 45px rgba(246, 178, 194, 0.3);
+      animation: softPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.12); }
+    }
+
+    /* 瀑布流拍立得容器 */
+    .masonry-grid {
+      column-count: 1;
+      column-gap: 2rem;
+    }
+    @media (min-width: 640px) {
+      .masonry-grid {
+        column-count: 2;
+        column-gap: 2.25rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      .masonry-grid {
+        column-count: 3;
+        column-gap: 2.5rem;
+      }
+    }
+
+    /* 拍立得相片卡片样式（自适应原图比例） */
+    .polaroid {
+      display: inline-block;
+      width: 100%;
+      margin-bottom: 2.25rem;
+      break-inside: avoid;
+      background: #fdfbf7;
+      color: #2b2d42;
+      padding: 12px 12px 24px 12px;
+      border-radius: 6px;
+      box-shadow:
+        0 12px 30px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      transform: rotate(var(--tilt, 0deg));
+      cursor: pointer;
+      position: relative;
+    }
+
+    .polaroid:hover {
+      transform: translateY(-8px) rotate(0deg) scale(1.02);
+      box-shadow:
+        0 24px 48px rgba(0, 0, 0, 0.55),
+        0 0 28px rgba(247, 217, 150, 0.35);
+      z-index: 20;
+    }
+
+    .polaroid-img-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 3px;
+      background: #e5e1d8;
+    }
+
+    .polaroid-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.6s ease;
+    }
+
+    .polaroid:hover .polaroid-img-wrap img {
+      transform: scale(1.04);
+    }
+
+    /* =====================================================================
+       第一张拍立得“小手点击”提示气泡
+       ===================================================================== */
+    .tap-hint {
+      position: absolute;
+      bottom: 14px;
+      right: 12px;
+      z-index: 25;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(19, 28, 61, 0.88);
+      border: 1px solid rgba(247, 217, 150, 0.65);
+      color: #fff1d6;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      animation: tapFloat 1.6s ease-in-out infinite;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    .tap-hint.hide-hint {
+      opacity: 0;
+      transform: scale(0.8);
+    }
+
+    .tap-hand {
+      display: inline-block;
+      font-size: 15px;
+      animation: handPoke 1.6s ease-in-out infinite;
+    }
+
+    @keyframes tapFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes handPoke {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-3px) scale(1.18); }
+    }
+
+    /* 发光按钮动效 */
+    .btn-glow {
+      background: linear-gradient(135deg, rgba(247, 217, 150, 0.25), rgba(246, 178, 194, 0.25));
+      border: 1px solid rgba(247, 217, 150, 0.55);
+      box-shadow: 0 0 24px rgba(247, 217, 150, 0.22);
+      transition: all 0.3s ease;
+    }
+
+    .btn-glow:hover {
+      background: linear-gradient(135deg, rgba(247, 217, 150, 0.4), rgba(246, 178, 194, 0.4));
+      box-shadow: 0 0 36px rgba(246, 178, 194, 0.45);
+      transform: translateY(-2px);
+    }
+
+    .btn-glow:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    /* 弹窗过渡动画 */
+    .modal-backdrop {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.35s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      transform: scale(0.92) translateY(16px);
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .modal-content {
+      transform: scale(1) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- =====================================================================
+       开场 Days Matter 互动弹窗
+       ===================================================================== -->
+  <div id="intro-modal" role="dialog" aria-modal="true">
+    <div class="intro-card">
+      <!-- 阶段 1：猜猜看 + 2秒缓冲 -->
+      <div id="intro-step-1">
+        <div class="text-4xl mb-4 animate-bounce">💗</div>
+        <h2 class="text-2xl sm:text-3xl font-semibold text-[#fff1d6] tracking-wider">
+          princess fei fei
+        </h2>
+        <p class="mt-3 text-base sm:text-lg text-[#f6b2c2] tracking-widest">
+          猜猜我们在一起多久啦？
+        </p>
+        <div class="intro-progress-track">
+          <div class="intro-progress-bar"></div>
+        </div>
+        <p class="text-xs text-[#cbd5e1]/70 tracking-wider">
+          正在为你翻开回忆…
+        </p>
+      </div>
+
+      <!-- 阶段 2：2秒后滚动揭晓天数 -->
+      <div id="intro-step-2" class="hidden">
+        <p class="text-xs tracking-[0.25em] text-[#f7d996]/90 mb-2">
+          ✨ FROM 2023-08-22 ✨
+        </p>
+        <div class="my-4 flex items-baseline justify-center gap-2">
+          <span class="text-lg text-[#e2e8f0]/90">已经</span>
+          <span
+            id="days-counter"
+            class="days-number text-6xl sm:text-7xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#fff1d6] via-[#f7d996] to-[#f6b2c2]"
+          >0</span>
+          <span class="text-lg text-[#e2e8f0]/90">天啦</span>
+        </div>
+        <p class="text-sm text-[#cbd5e1]/90 leading-relaxed mb-7">
+          每一天都算数，2027 也要继续在一起呀 🤍
+        </p>
+        <button
+          id="enter-site-btn"
+          class="btn-glow rounded-full px-8 py-3 text-sm sm:text-base font-medium tracking-widest text-[#fff1d6] w-full"
+        >
+          开启 2027 专属惊喜 ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 闪烁星空背景 -->
+  <div id="stars-container"></div>
+
+  <!-- 全屏互动烟花画布 -->
+  <canvas id="fireworks-canvas"></canvas>
+
+  <!-- 右上角音效开关悬浮按钮 -->
+  <button
+    id="audio-toggle"
+    class="interactive-el fixed top-4 right-4 sm:top-6 sm:right-6 z-40 glass-card rounded-full px-3.5 py-2.5 flex items-center gap-2 text-xs sm:text-sm text-[#fff1d6] hover:border-[#f7d996]/60 transition-all"
+    aria-label="切换音效"
+  >
+    <span id="audio-icon" class="text-base">🔇</span>
+    <span id="audio-label" class="hidden sm:inline">开启氛围音</span>
+  </button>
+
+  <!-- 主内容层 -->
+  <div class="content-layer">
+    <!-- 顶部主视觉 Hero 区域 -->
+    <header class="min-h-[88vh] flex flex-col items-center justify-center text-center px-6 py-20">
+      <div class="max-w-2xl mx-auto">
+        <p class="inline-block glass-card rounded-full px-4 py-1.5 text-xs sm:text-sm tracking-[0.25em] text-[#f7d996] mb-6">
+          ✨ 异地恋也能跨年 ✨
+        </p>
+
+        <h1 id="hero-title" class="text-5xl sm:text-7xl font-bold tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-[#fff1d6] via-[#f7d996] to-[#f6b2c2] title-glow leading-tight">
+          2027 新年快乐
+        </h1>
+
+        <p id="hero-subtitle" class="mt-6 text-base sm:text-xl text-[#e2e8f0]/90 font-light tracking-widest leading-relaxed">
+          愿岁岁年年，与你共赴每一场浪漫
+        </p>
+
+        <p class="mt-3 text-xs sm:text-sm text-[#f6b2c2]/80 tracking-wider">
+          （轻点屏幕任意位置，也能为你绽放一朵烟花）
+        </p>
+
+        <!-- 烟花秀触发按钮 -->
+        <div class="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <button
+            id="grand-show-btn"
+            class="interactive-el btn-glow rounded-full px-8 py-3.5 text-sm sm:text-base font-medium tracking-widest text-[#fff1d6] flex items-center gap-2"
+          >
+            <span>🎆</span>
+            <span>点击放一场烟花秀</span>
+          </button>
+
+          <a
+            href="#gallery"
+            class="interactive-el glass-card rounded-full px-6 py-3.5 text-sm sm:text-base text-[#e2e8f0]/90 hover:text-[#fff1d6] hover:border-[#f7d996]/50 transition-all"
+          >
+            往下看我们的记忆 ↓
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- 拍立得瀑布流照片墙区域 -->
+    <section id="gallery" class="max-w-6xl mx-auto px-5 sm:px-8 py-16 sm:py-24">
+      <div class="text-center mb-12 sm:mb-16">
+        <h2 class="text-3xl sm:text-4xl font-semibold tracking-widest text-[#fff1d6] title-glow">
+          我们的专属记忆
+        </h2>
+        <div class="w-16 h-[1px] bg-gradient-to-r from-transparent via-[#f7d996] to-transparent mx-auto my-4"></div>
+        <p class="text-sm sm:text-base text-[#cbd5e1]/85">
+          点击每一张拍立得，拆开我偷偷藏在照片里的小语句 💌
+        </p>
+      </div>
+
+      <!-- 响应式原图比例瀑布流（由 JS 动态渲染） -->
+      <div id="polaroid-grid" class="masonry-grid"></div>
+
+      <!-- 底部秘密跨年信入口 -->
+      <div class="mt-20 sm:mt-28 text-center">
+        <button
+          id="open-letter-btn"
+          class="interactive-el btn-glow rounded-2xl px-8 py-5 inline-flex flex-col items-center gap-2 group"
+        >
+          <span class="text-3xl group-hover:scale-110 transition-transform">💌</span>
+          <span class="text-base sm:text-lg font-medium tracking-widest text-[#fff1d6]">
+            拆开我的跨年信
+          </span>
+          <span class="text-xs text-[#f6b2c2]/85">
+            有一段只写给你的话
+          </span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 极简页脚 -->
+    <footer class="text-center py-10 px-4 text-xs sm:text-sm text-[#94a3b8]/75 tracking-widest">
+      Made with love for you · 2027 Happy New Year
+    </footer>
+  </div>
+
+  <!-- =====================================================================
+       弹窗 1：拍立得小语句弹窗（自适应完整显示原图，不裁剪）
+       ===================================================================== -->
+  <div
+    id="memory-modal"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#070b19]/75 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="modal-content glass-card w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl relative">
+      <!-- 关闭按钮 -->
+      <button
+        id="close-memory-modal"
+        class="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-full bg-black/50 hover:bg-black/70 text-white/90 flex items-center justify-center transition-colors"
+        aria-label="关闭弹窗"
+      >
+        ✕
+      </button>
+
+      <!-- 大图预览（自适应原图比例） -->
+      <div class="w-full bg-[#0b1128]/70 flex items-center justify-center">
+        <img
+          id="modal-img"
+          src=""
+          alt="专属回忆"
+          class="w-full max-h-[58vh] object-contain"
+          onerror="this.src='https://placehold.co/800x600/131c3d/f7d996?text=Our+Memory'"
+        />
+      </div>
+
+      <!-- 标题、日期与小语句 -->
+      <div class="p-6 sm:p-8 text-center">
+        <p id="modal-date" class="text-xs tracking-[0.2em] text-[#f7d996] mb-2"></p>
+        <h3 id="modal-title" class="text-xl sm:text-2xl font-semibold text-[#fff1d6] mb-4"></h3>
+        <div class="w-12 h-[1px] bg-[#f6b2c2]/50 mx-auto mb-5"></div>
+        <p id="modal-note" class="text-sm sm:text-base text-[#e2e8f0]/95 leading-loose font-light whitespace-pre-line"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       弹窗 2：秘密跨年信弹窗
+       ===================================================================== -->
+  <div
+    id="letter-modal"
+    class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#070b19]/80 backdrop-blur-md"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="modal-content glass-card w-full max-w-xl max-h-[85vh] overflow-y-auto rounded-3xl p-6 sm:p-10 relative border-[#f7d996]/35">
+      <button
+        id="close-letter-modal"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 text-white/90 flex items-center justify-center transition-colors"
+        aria-label="关闭信件"
+      >
+        ✕
+      </button>
+
+      <div class="text-center mb-6">
+        <span class="text-3xl">🌹</span>
+        <h3 id="letter-title" class="mt-2 text-2xl sm:text-3xl font-semibold text-[#fff1d6] tracking-wider"></h3>
+      </div>
+
+      <div class="w-20 h-[1px] bg-gradient-to-r from-transparent via-[#f7d996]/70 to-transparent mx-auto mb-6"></div>
+
+      <p
+        id="letter-content"
+        class="text-sm sm:text-base text-[#f1f5f9]/95 leading-8 font-light whitespace-pre-line"
+      ></p>
+
+      <div class="mt-8 text-right">
+        <p id="letter-signature" class="font-handwriting text-2xl text-[#f7d996]"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       ✨✨✨ 自定义内容配置区（你只需要修改这里，就能换成你们自己的内容！） ✨✨✨
+       ===================================================================== */
+
+    // 1. 顶部主标题与副标题
+    const SITE_CONFIG = {
+      title: "2027 新年快乐",
+      subtitle: "愿岁岁年年，与你共赴每一场浪漫"
+    };
+
+    // 2. 6张拍立得照片回忆（对应文件夹里的 images/photo1.jpeg ~ photo6.jpeg）
+    const memories = [
+      {
+        image: "./images/photo1.jpeg",
+        date: "14.8.2026 · Made by Vanessa & Gary",
+        caption: "属于我们第一件亲手做的情侣衣服",
+        note: "那是我第一次开车载宝贝去很远的地方去弄我们的情侣衣服， 我们选了妃妃喜欢的蜡笔小新， 前面放了我们刚开始在一起的日期。我还看到我在粘sticker的时候，宝贝偷拍了我是不是呀~",
+        tilt: "-3deg"
+      },
+      {
+        image: "./images/photo2.jpeg",
+        date: "14.8.2026 ·宝贝请喝的奶茶！",
+        caption: "两位“大胡子“喝chagee~",
+        note: "两杯奶茶，两个吸管，一个宝贝突然提出的新奇idea，这也是我第一次那么有耐心一直调整和宝贝拍照嘿嘿",
+        tilt: "2.5deg"
+      },
+      {
+        image: "./images/photo3.jpeg",
+        date: "2026 · 补习休息的时候 下楼偷偷约会~",
+        caption: "差点被抓到的一次约会",
+        note: "这好像是我们第二次补习到一半休息的时候，下楼偷偷牵手散步，然后后面的工作人员还一直看我们，然后拍照到一半 补习朋友从前面走过，差点被发现！！ 幸好没有看过来呢",
+        tilt: "-2deg"
+      },
+      {
+        image: "./images/photo4.jpeg",
+        date: "3.3.2024 · 公开恋情",
+        caption: "官宣！ 这是我的小猪猪🐷",
+        note: "以后我们不再是偷偷谈恋爱拉~十指相扣比个✌，以后多多指教哦！",
+        tilt: "3deg"
+      },
+      {
+        image: "./images/photo5.jpeg",
+        date: "29.5.2025 · 第一次被宝贝壁咚！",
+        caption: "The CEO & His Boss",
+        note: "本来以为我ceo拿捏老板娘，哪知道是被老板娘拿捏了嘿嘿",
+        tilt: "-2.5deg"
+      },
+      {
+        image: "./images/photo6.jpeg",
+        date: "2027 · 第一次开车载我的宝贝",
+        caption: "最美的女人~",
+        note: "关上车门属于我们的二人世界开始拉~",
+        tilt: "2deg"
+      }
+    ];
+    
+    // 3. 底部“拆开我的跨年信”内容
+    const NEW_YEAR_LETTER = {
+      title: "致我最爱的妃妃",
+      content: `亲爱的：
+
+新年快乐呀！转眼间我们已经一起跨进了 2027 年。
+
+做这个小小的网页，是想把这4年里我们关于彼此的喜欢、笑声和温柔瞬间，偷偷装进这片星空和烟花里送给你。
+
+谢谢你在过去的日子里出现在我的生命里，让原本平凡的每一天都变得闪闪发光。
+
+新的一年，愿你平安喜乐，吃得好、睡得香，少一点烦恼，多一点不用理由的开心。而我，会一直坚定地站在你身边，陪你去看更多次日落和烟花，走过往后的岁岁年年。
+
+2027，我依然超级超级喜欢和爱你。`,
+      signature: "永远爱你的彬彬 · 2027.01.01"
+    };
+
+    /* =====================================================================
+       下方为网站互动逻辑（一般无需修改）
+       ===================================================================== */
+
+    // 初始化文案
+    document.getElementById("hero-title").textContent = SITE_CONFIG.title;
+    document.getElementById("hero-subtitle").textContent = SITE_CONFIG.subtitle;
+    document.getElementById("letter-title").textContent = NEW_YEAR_LETTER.title;
+    document.getElementById("letter-content").textContent = NEW_YEAR_LETTER.content;
+    document.getElementById("letter-signature").textContent = NEW_YEAR_LETTER.signature;
+
+    // 1. 生成闪烁星空背景
+    function createStars() {
+      const container = document.getElementById("stars-container");
+      const count = window.innerWidth < 640 ? 70 : 120;
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement("div");
+        star.className = "star";
+        const size = Math.random() * 2.4 + 0.8;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        star.style.setProperty("--duration", `${Math.random() * 3.5 + 2}s`);
+        star.style.setProperty("--min-opacity", `${Math.random() * 0.4 + 0.15}`);
+        star.style.animationDelay = `${Math.random() * 4}s`;
+        frag.appendChild(star);
+      }
+      container.appendChild(frag);
+    }
+    createStars();
+
+    // 2. 渲染拍立得照片墙（第一张自带“小手点击”提示）
+    const grid = document.getElementById("polaroid-grid");
+    memories.forEach((mem, index) => {
+      const card = document.createElement("article");
+      card.className = "polaroid interactive-el";
+      card.style.setProperty("--tilt", mem.tilt || "0deg");
+      card.innerHTML = `
+        <div class="polaroid-img-wrap">
+          <img
+            src="${mem.image}"
+            alt="${mem.caption}"
+            loading="lazy"
+            onerror="this.src='https://placehold.co/800x600/131c3d/f7d996?text=Memory+${index + 1}'"
+          />
+          ${index === 0 ? `
+            <div id="first-card-hint" class="tap-hint">
+              <span class="tap-hand">👆</span>
+              <span>点开看看</span>
+            </div>
+          ` : ""}
+        </div>
+        <div class="pt-4 text-center px-1">
+          <p class="font-handwriting text-xl sm:text-2xl text-[#1e293b] tracking-wide">${mem.caption}</p>
+          <p class="text-[11px] sm:text-xs text-[#64748b] tracking-widest mt-1">${mem.date}</p>
+        </div>
+      `;
+      card.addEventListener("click", () => {
+        const hint = document.getElementById("first-card-hint");
+        if (hint) hint.classList.add("hide-hint");
+        openMemoryModal(mem);
+      });
+      grid.appendChild(card);
+    });
+
+    // 3. 弹窗控制逻辑
+    const memoryModal = document.getElementById("memory-modal");
+    const letterModal = document.getElementById("letter-modal");
+
+    function openMemoryModal(mem) {
+      document.getElementById("modal-img").src = mem.image;
+      document.getElementById("modal-date").textContent = mem.date;
+      document.getElementById("modal-title").textContent = mem.caption;
+      document.getElementById("modal-note").textContent = mem.note;
+      memoryModal.classList.add("open");
+      playSoftChime();
+    }
+
+    function closeMemoryModal() {
+      memoryModal.classList.remove("open");
+    }
+
+    function openLetterModal() {
+      letterModal.classList.add("open");
+      playSoftChime(587.33);
+      launchGrandShow(4); // 打开信件时额外放几朵庆祝烟花
+    }
+
+    function closeLetterModal() {
+      letterModal.classList.remove("open");
+    }
+
+    document.getElementById("close-memory-modal").addEventListener("click", closeMemoryModal);
+    document.getElementById("open-letter-btn").addEventListener("click", openLetterModal);
+    document.getElementById("close-letter-modal").addEventListener("click", closeLetterModal);
+
+    // 点击遮罩空白处关闭弹窗
+    memoryModal.addEventListener("click", (e) => {
+      if (e.target === memoryModal) closeMemoryModal();
+    });
+    letterModal.addEventListener("click", (e) => {
+      if (e.target === letterModal) closeLetterModal();
+    });
+
+    // 4. 轻量柔和的 Web Audio API 氛围音效（无外部音频依赖）
+    let audioEnabled = false;
+    let audioCtx = null;
+    const audioBtn = document.getElementById("audio-toggle");
+    const audioIcon = document.getElementById("audio-icon");
+    const audioLabel = document.getElementById("audio-label");
+
+    audioBtn.addEventListener("click", () => {
+      audioEnabled = !audioEnabled;
+      if (audioEnabled) {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        audioIcon.textContent = "🔊";
+        audioLabel.textContent = "氛围音已开";
+        playSoftChime(523.25);
+      } else {
+        audioIcon.textContent = "🔇";
+        audioLabel.textContent = "开启氛围音";
+      }
+    });
+
+    function playSoftChime(freq = 659.25) {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + 0.15);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.25);
+      } catch (err) {
+        // 忽略受限环境音频错误
+      }
+    }
+
+    function playFireworkPop() {
+      if (!audioEnabled || !audioCtx) return;
+      try {
+        const notes = [523.25, 587.33, 659.25, 783.99, 880.0];
+        const randomNote = notes[Math.floor(Math.random() * notes.length)];
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(randomNote, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.025, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.7);
+      } catch (err) {}
+    }
+
+    // 5. 全屏 HTML5 Canvas 浪漫柔和烟花引擎
+    const canvas = document.getElementById("fireworks-canvas");
+    const ctx = canvas.getContext("2d");
+
+    let width = canvas.width = window.innerWidth;
+    let height = canvas.height = window.innerHeight;
+
+    window.addEventListener("resize", () => {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    });
+
+    const PALETTES = [
+      ["#f7d996", "#fff1d6", "#ffdf85"],
+      ["#f6b2c2", "#ffd6e0", "#fff1f2"],
+      ["#fff1d6", "#ffffff", "#f7d996"],
+      ["#fbcfe8", "#f7d996", "#fef3c7"]
+    ];
+
+    const rockets = [];
+    const particles = [];
+
+    class Rocket {
+      constructor(targetX, targetY) {
+        this.x = targetX + (Math.random() - 0.5) * 60;
+        this.y = height + 10;
+        this.targetX = targetX;
+        this.targetY = targetY;
+        const speed = 10 + Math.random() * 4;
+        const angle = Math.atan2(targetY - this.y, targetX - this.x);
+        this.vx = Math.cos(angle) * speed;
+        this.vy = Math.sin(angle) * speed;
+        this.palette = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        this.trail = [];
+        this.exploded = false;
+      }
+
+      update() {
+        this.trail.push({ x: this.x, y: this.y });
+        if (this.trail.length > 8) this.trail.shift();
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        const dist = Math.hypot(this.targetX - this.x, this.targetY - this.y);
+        if (dist < 18 || this.y <= this.targetY) {
+          this.explode();
+          this.exploded = true;
+        }
+      }
+
+      draw() {
+        ctx.save();
+        for (let i = 0; i < this.trail.length; i++) {
+          const p = this.trail[i];
+          const alpha = (i / this.trail.length) * 0.6;
+          ctx.fillStyle = `rgba(255, 241, 214, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.fillStyle = "#fff1d6";
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      explode() {
+        playFireworkPop();
+        const count = window.innerWidth < 640 ? 48 : 75;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          const speed = Math.random() * 4.5 + 1.2;
+          const color = this.palette[Math.floor(Math.random() * this.palette.length)];
+          particles.push(new Particle(this.x, this.y, Math.cos(angle) * speed, Math.sin(angle) * speed, color));
+        }
+      }
+    }
+
+    class Particle {
+      constructor(x, y, vx, vy, color) {
+        this.x = x;
+        this.y = y;
+        this.vx = vx;
+        this.vy = vy;
+        this.color = color;
+        this.alpha = 1;
+        this.decay = Math.random() * 0.012 + 0.008;
+        this.size = Math.random() * 2.2 + 1;
+        this.gravity = 0.045;
+        this.friction = 0.975;
+      }
+
+      update() {
+        this.vx *= this.friction;
+        this.vy *= this.friction;
+        this.vy += this.gravity;
+        this.x += this.vx;
+        this.y += this.vy;
+        this.alpha -= this.decay;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.globalAlpha = Math.max(this.alpha, 0);
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = this.color;
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function launchFireworkAt(x, y) {
+      rockets.push(new Rocket(x, y));
+    }
+
+    function launchRandomFirework() {
+      const x = Math.random() * (width * 0.8) + width * 0.1;
+      const y = Math.random() * (height * 0.45) + height * 0.1;
+      launchFireworkAt(x, y);
+    }
+
+    function launchGrandShow(burstCount = 8) {
+      for (let i = 0; i < burstCount; i++) {
+        setTimeout(() => {
+          launchRandomFirework();
+        }, i * 260);
+      }
+    }
+
+    // 绑定点击屏幕放烟花
+    canvas.addEventListener("click", (e) => {
+      launchFireworkAt(e.clientX, e.clientY);
+    });
+
+    // 绑定“点击放一场烟花秀”按钮
+    document.getElementById("grand-show-btn").addEventListener("click", () => {
+      launchGrandShow(10);
+    });
+
+    // 动画循环
+    function animate() {
+      requestAnimationFrame(animate);
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+      ctx.fillRect(0, 0, width, height);
+      ctx.globalCompositeOperation = "lighter";
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        rockets[i].update();
+        rockets[i].draw();
+        if (rockets[i].exploded) {
+          rockets.splice(i, 1);
+        }
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        particles[i].update();
+        particles[i].draw();
+        if (particles[i].alpha <= 0) {
+          particles.splice(i, 1);
+        }
+      }
+    }
+
+    window.addEventListener("load", () => {
+      animate();
+    });
+
+    // 6. 开场 Days Matter 弹窗（停顿 2 秒防卡顿 + 动态计算天数 + 数字滚动特效）
+    (function initIntroModal() {
+      const introModal = document.getElementById("intro-modal");
+      const step1 = document.getElementById("intro-step-1");
+      const step2 = document.getElementById("intro-step-2");
+      const counterEl = document.getElementById("days-counter");
+      const enterBtn = document.getElementById("enter-site-btn");
+
+      // 自动计算从 2023-08-22 到今天的真实天数（2027-01-01 刚好是 1229 天）
+      const startDate = new Date(2023, 7, 22);
+      const today = new Date();
+      const todayZero = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      const totalDays = Math.max(0, Math.round((todayZero - startDate) / (1000 * 60 * 60 * 24)));
+
+      // 停顿 2 秒后再切换并滚动数字
+      setTimeout(() => {
+        step1.classList.add("hidden");
+        step2.classList.remove("hidden");
+        step2.classList.add("fade-in-up");
+
+        const duration = 1600;
+        const startTime = performance.now();
+
+        function updateCounter(now) {
+          const progress = Math.min((now - startTime) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          counterEl.textContent = Math.floor(eased * totalDays);
+          if (progress < 1) {
+            requestAnimationFrame(updateCounter);
+          } else {
+            counterEl.textContent = totalDays;
+          }
+        }
+        requestAnimationFrame(updateCounter);
+      }, 2000);
+
+      // 点击按钮关闭弹窗，进入跨年主页
+      enterBtn.addEventListener("click", () => {
+        introModal.classList.add("hidden-intro");
+      });
+    })();
+  </script>
+</body>
+</html>
